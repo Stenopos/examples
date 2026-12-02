@@ -1,5 +1,5 @@
 * text=auto eol=lf
-*.sten linguist-language=Stenopos
+*.sten linguist-language=Go
 *.png binary
 *.jpg binary
 *.ico binary
