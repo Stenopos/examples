@@ -1,7 +1,7 @@
 // Factorial — recursive and const versions
 //
-// `const func` (a function evaluated at compile time) is part of the 1.0
-// language and is not implemented yet; see KNOWN_ISSUES.md.
+// A `const func` is checked pure (no I/O, no state), so a constant may be
+// computed with it. The constant is worked out once, before main starts.
 
 const func factorial(int32 n) -> int32 {
     if (n <= 1) {
@@ -15,9 +15,9 @@ func main() -> int32 {
         println("{i}! = {factorial(i)}")
     }
 
-    // Evaluated at compile time because all args are const
+    // Computed once, before main, because factorial is a const func
     const int32 F10 = factorial(10)
-    println("10! at compile time = {F10}")
+    println("10! as a constant = {F10}")
 
     return 0
 }

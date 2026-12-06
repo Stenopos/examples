@@ -7,7 +7,7 @@ what is still missing. `scripts/check.sh` reads the machine-readable list in
 `scripts/quarantine.txt`; remove an entry there, and here, once its example
 works.
 
-Errors below are from Stenopos 1.0.0-rc.5.
+Errors below are from Stenopos 1.0.0-rc.8.
 
 ## Quarantined: 1.0 features not implemented yet
 
@@ -15,19 +15,17 @@ Each of these is kept in its intended 1.0 form.
 
 | Example | Needs | Error today |
 |---------|-------|-------------|
-| `basics/factorial.sten` | `const func`, evaluated at compile time | `a top-level 'const' needs a scalar or str type` |
-| `data/tuples.sten` | tuple types, tuple returns and destructuring | `expected a statement, found ','` |
+| `data/tuples.sten` | tuple types, tuple returns and destructuring | ``unknown type `(` `` |
 | `error_handling/with_block.sten` | `with (File f = open(path)) { ... }` | `undefined variable 'f'` |
-| `errors/use_after_move.sten` | moves (ADR-0040): `str b = a` makes `a` unusable | compiles, because every transfer still copies |
 | `advanced/unsafe.sten` | heap allocation through raw pointers (`std.mem`), pointer arithmetic, `unsafe_cast` (typed pointers, `ptr[void]` and pointer casts work from rc.8) | `cannot find module 'std.mem'` |
-| `showcase/ml_pipeline.sten` | `spawn { ... }`, `chan[Struct]`, `if (c) a else b`, and a BLAS library to link (its FFI, pointers and `float64` arguments, works from rc.8; it also calls `malloc` without declaring it) | `unknown function 'malloc'` |
+| `showcase/ml_pipeline.sten` | `spawn { ... }`, `chan[Struct]`, and a BLAS library to link (its FFI, pointers, `float64` arguments and `if (c) a else b` work from rc.8; it also calls `malloc` without declaring it) | `unknown function 'malloc'` |
 
 ## Quarantined: hardware, an OS, or a program that never exits
 
 | Example | Why | Checked as |
 |---------|-----|------------|
-| `showcase/kernel_module.sten` | A Linux kernel module: needs freestanding kernel-ABI code generation, Kbuild, and `@section` on a `const` (module metadata). std's `kernel` bindings compile from rc.8 | skipped: `` `@section` cannot be applied to `const` declarations `` |
-| `showcase/bare_metal.sten` | A Raspberry Pi 3/4 kernel: needs a freestanding `aarch64-none-elf` target, constant expressions in top-level `const`, MMIO through raw pointers | skipped: `a top-level 'const' must be initialized with a literal constant` |
+| `showcase/kernel_module.sten` | A Linux kernel module: needs freestanding kernel-ABI code generation, Kbuild, and `@section` on a `const` (module metadata). std's `kernel` bindings compile from rc.8 | skipped: `a static starts with a constant: a number, true or false` |
+| `showcase/bare_metal.sten` | A Raspberry Pi 3/4 kernel: needs a freestanding `aarch64-none-elf` target, constant expressions in top-level `const`, MMIO through raw pointers | skipped: ``argument 2 of `mmio_write`: expected uint32, found int32`` |
 | `showcase/web_server.sten` | An HTTP server on port 8080 that runs until stopped | built only |
 
 ## Quarantined: compiler bugs
