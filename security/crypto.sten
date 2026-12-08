@@ -9,7 +9,7 @@
 //
 // Byte buffers are `List[int32]` values in 0..255 (see std.bytes). Marking a
 // struct field `@sensitive`, locking pages in memory (mlock/MADV_DONTDUMP),
-// and a library `secure_zero` are not available yet; see KNOWN_ISSUES.md.
+// and a library `secure_zero` are not available yet.
 
 struct CryptoKey {
     List[int32] key_bytes

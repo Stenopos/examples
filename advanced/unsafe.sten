@@ -4,7 +4,7 @@
 // Taking an address and reading or writing through it works today (see
 // ffi_unsafe.sten). Heap allocation through raw pointers, pointer
 // arithmetic, `ptr[void]` and `unsafe_cast` are part of the 1.0 language,
-// so this example does not compile yet; see KNOWN_ISSUES.md.
+// so this example does not compile yet; see scripts/quarantine.txt.
 
 import std.mem.{alloc, free}
 

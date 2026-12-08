@@ -4,8 +4,8 @@
 // A channel is a thread-safe FIFO queue shared by the Hemerodromes it is
 // passed to. `send` enqueues a value; `recv` blocks (parking the green
 // thread, not the OS thread) until one arrives. Closing a channel, iterating
-// over one with `for`, and fixed-capacity channels are not available yet;
-// see KNOWN_ISSUES.md. Here the consumer knows how many values to expect.
+// over one with `for`, and fixed-capacity channels are not available yet.
+// Here the consumer knows how many values to expect.
 
 // Producer sends values down the channel
 func producer(chan[int32] ch, int32 count) -> void {

@@ -3,7 +3,7 @@
 //
 // `with` works for locks today (see concurrency/mutex.sten). Holding a file
 // with `with (File f = open(path)) { ... }` is part of the 1.0 language, so
-// this example does not compile yet; see KNOWN_ISSUES.md.
+// this example does not compile yet; see scripts/quarantine.txt.
 
 // Any type with an open and a close works with with blocks.
 // The block calls close at the end — even if an error is thrown.

@@ -31,10 +31,10 @@ own directory. Programs under `errors/` and `verified/compile-fail/` must be
 `.expected` file. CI runs the script on every push.
 
 A few examples need a part of the 1.0 language that is not implemented yet,
-hit a known compiler bug, or need hardware; they are listed in
-[`scripts/quarantine.txt`](scripts/quarantine.txt) and explained in
-[`KNOWN_ISSUES.md`](KNOWN_ISSUES.md). Each one is kept, written as it will
-work.
+or need hardware; they are listed in
+[`scripts/quarantine.txt`](scripts/quarantine.txt), each with what tracks the
+missing piece (an audit probe in Syntagma, or a plan milestone). Each one is
+kept, written as it will work.
 
 ## Directory Structure
 

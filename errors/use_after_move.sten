@@ -3,8 +3,7 @@
 //
 // Moves are part of the 1.0 language (ADR-0040): a value that owns heap
 // memory moves on assignment, and the old name can no longer be used.
-// Parameters borrow, so passing `msg` to a function does not move it. Today
-// every transfer copies, so this file still compiles; see KNOWN_ISSUES.md.
+// Parameters borrow, so passing `msg` to a function does not move it.
 
 func consume(str s) -> void {
     println(s)
