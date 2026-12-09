@@ -6,9 +6,9 @@
 // next `case`. Patterns are literals (numbers, characters, strings), enum
 // variants — whose payload fields bind as names — or `_` for the catch-all.
 // `match` is a statement, so each case returns or assigns its result.
-// Conditions that need more than a literal (ranges, comparisons, fields of a
-// struct) are written with if/else; range patterns (`case 10..100:`) are part
-// of the 1.0 language.
+// Range patterns (`case 10..100:` half-open, `case 2..=10:` inclusive) match
+// a span of numbers; conditions that need more (comparisons, fields of a
+// struct) are written with if/else.
 
 // --- Enum matching ---
 

@@ -3,8 +3,7 @@
 //
 // This shows the intended shape of the 1.0 language and does not compile yet:
 // it needs FFI with pointer and float arguments, pointer arithmetic, `spawn`
-// of a block, channels of structs and the `if (c) a else b` expression; see
-// scripts/quarantine.txt.
+// of a block and channels of structs; see scripts/quarantine.txt.
 
 import std.math.{sqrt, exp, log}
 

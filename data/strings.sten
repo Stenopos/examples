@@ -1,9 +1,11 @@
 // Strings — string methods: len, is_empty, contains, starts_with, ends_with,
 // trim, to_upper, to_lower, replace
 //
-// `len`, `starts_with` and `trim` are built into every str; the rest come
-// from std.string. (Calling std.string functions as methods, and a built-in
-// `replace`, are part of the 1.0 language.)
+// `len`, `starts_with`, `ends_with`, `trim`, `to_upper`, `to_lower` and
+// `replace` are built into every str as methods; `is_empty` and `contains`
+// come from std.string, whose functions are also methods after
+// `import std.string`. This program calls them as functions, and builds its
+// own `replace` from split and join to show how.
 
 import std.string.{is_empty, contains, ends_with, to_upper, to_lower, split, join}
 

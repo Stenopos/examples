@@ -3,9 +3,8 @@
 // exceed 2^31 (so this would silently corrupt if the compiler mishandled
 // int64 storage/arithmetic in nested collections). No priority queue —
 // plain O(V^2) linear-scan Dijkstra, the realistic choice for a graph this
-// small. Nested List[List[...]] isn't supported yet (see matrix.sten /
-// bfs.sten notes), so adjacency is List[Edges] where Edges wraps a
-// List[int32] of targets and a List[int64] of weights.
+// small. Adjacency is List[Edges] where Edges wraps a List[int32] of targets
+// and a List[int64] of weights, so each node's two lists stay together.
 struct Edges {
     List[int32] targets
     List[int64] weights

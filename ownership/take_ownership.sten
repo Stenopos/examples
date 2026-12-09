@@ -2,8 +2,7 @@
 //
 // A function parameter borrows its argument: the function reads the value and
 // the caller keeps it, so `msg` is still usable after each call. (Assigning
-// a str to a new variable moves it in the 1.0 language; see
-// errors/use_after_move.sten.)
+// a str to a new variable moves it; see errors/use_after_move.sten.)
 
 func take_string(str s) -> void {
     println(s)

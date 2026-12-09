@@ -1,5 +1,6 @@
 // Quicksort — in-place, Lomuto partition. Sorts a List[int32] passed directly
-// (so `.set()`/`.swap` update the caller's list), with a recursive helper.
+// (so `.set()`, via the local `swap`, updates the caller's list), with a
+// recursive helper.
 
 func swap(List[int32] xs, int32 i, int32 j) -> void {
     int32 t = xs.get(i)

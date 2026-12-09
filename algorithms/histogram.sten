@@ -2,11 +2,9 @@
 // measurements (mixing small KB-range values and multi-gigabyte values past
 // 2^31) into a HashMap[str, int64] of bucket-label -> count, using int64
 // division to compute the bucket then building the label string via
-// interpolation (HashMap[int32,...] keys are not supported by this compiler
-// subset, so the bucket index is stringified as the key instead).
-// Also groups the same 20 indices into 4 named groups via a struct that
-// owns a List[int32] (List[List[int32]] itself is also not supported by
-// this compiler subset), and prints each group's size — stressing nested
+// interpolation (the label is the key; HashMap[int32, int64] would work as
+// well). Also groups the same 20 indices into 4 named groups via a struct
+// that owns a List[int32], and prints each group's size — stressing nested
 // owned collections alongside the int64 map.
 struct Group {
     List[int32] items
@@ -84,9 +82,8 @@ func main() -> int32 {
     println("total {total}")
     println("distinct_buckets {buckets.len()}")
 
-    // Group the 20 indices into 4 groups by (index % 4). List[List[int32]]
-    // is not supported, so each group is a struct owning a List[int32], and
-    // we build a List[Group] instead.
+    // Group the 20 indices into 4 groups by (index % 4): each group is a
+    // struct owning a List[int32], in a List[Group].
     List[Group] groups = list_new()
     int32 g = 0
     while (g < 4) {

@@ -2,9 +2,10 @@
 // Demonstrates: unsafe blocks, ptr[T] type, dereference, pointer arithmetic
 //
 // Taking an address and reading or writing through it works today (see
-// ffi_unsafe.sten). Heap allocation through raw pointers, pointer
-// arithmetic, `ptr[void]` and `unsafe_cast` are part of the 1.0 language,
-// so this example does not compile yet; see scripts/quarantine.txt.
+// ffi_unsafe.sten), and so do typed pointers, `ptr[void]` and casts between
+// them. Pointer arithmetic and `unsafe_cast` are part of the 1.0 language,
+// and heap allocation through raw pointers (std.mem) is unplanned, so this
+// example does not compile yet; see scripts/quarantine.txt.
 
 import std.mem.{alloc, free}
 

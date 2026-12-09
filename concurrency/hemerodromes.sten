@@ -3,8 +3,9 @@
 //
 // `spawn f(args)` runs f on a Hemerodrome: a lightweight green thread,
 // multiplexed onto a small pool of OS threads. Hemerodromes are cheap to
-// create. There is no join handle; a program waits for its workers with a
-// channel or a semaphore (as here), and every Hemerodrome still running is
+// create. `task t = spawn f(args)` keeps a handle to one (`t.join()`,
+// `t.cancel()`, `t.done()`); this program waits for a group of workers with a
+// channel or a semaphore instead, and every Hemerodrome still running is
 // joined when the program exits.
 
 // Each worker runs on its own Hemerodrome and reports its result on a channel

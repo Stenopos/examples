@@ -1,8 +1,8 @@
-// Breadth-first search over a hardcoded undirected graph. Nested
-// List[List[int32]] isn't supported yet (see note below), so the adjacency
-// list is List[Row] where Row wraps a List[int32] — still a real nested
-// heap collection (List inside a struct inside a List). Queue is a
-// List[int32] used as a FIFO via an index-based front pointer.
+// Breadth-first search over a hardcoded undirected graph. The adjacency list
+// is List[Row] where Row wraps a List[int32]: a nested heap collection (List
+// inside a struct inside a List). A plain List[List[int32]] works too; this
+// program predates it. Queue is a List[int32] used as a FIFO via an
+// index-based front pointer.
 struct Row {
     List[int32] neighbors
 }

@@ -9,8 +9,8 @@
 
 import std.math.{sqrt}
 
-// Basic struct — fields are private by default. (8-bit integer types are
-// reserved for later, so the channels are int32.)
+// Basic struct — fields are private by default. (The channels are int32;
+// uint8 would fit them too.)
 struct Color {
     int32 r
     int32 g

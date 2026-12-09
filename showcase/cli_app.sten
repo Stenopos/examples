@@ -4,8 +4,8 @@
 // Usage: cli_app <input> [-o output] [--format text|json|csv] [-v]
 //
 // Reads a text file and prints (or writes) its lines as plain text, a JSON
-// array or CSV. Calling a method with arguments through `dyn Formatter` is
-// part of the 1.0 language, so the formatter is chosen with a match.
+// array or CSV. The formatter is chosen with a match; a `dyn Formatter`
+// value, with its method called through it, would work as well.
 
 import std.string.{split, join}
 import std.os.{args}

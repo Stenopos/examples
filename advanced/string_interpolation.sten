@@ -3,9 +3,9 @@
 //
 // Inside a string literal, `{ ... }` holds any expression; it is evaluated
 // and formatted in place. `\{` and `\}` write literal braces. Format
-// specifiers such as `{value:x}` and `{pi:.2}`, and the `if (c) a else b`
-// expression, are part of the 1.0 language; std.fmt and small helpers do the
-// same job today.
+// specifiers such as `{value:x}` and `{pi:.2}` are part of the 1.0 language;
+// std.fmt and small helpers do the same job today. The `if (c) a else b`
+// expression works, inside `{ }` as anywhere else.
 
 import std.string.{to_upper}
 import std.fmt.{to_hex, to_binary}

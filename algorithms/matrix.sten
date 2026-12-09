@@ -1,10 +1,9 @@
 // Small int64 matrix multiply + trace. Entries are large enough (millions
 // times hundreds) that individual products would overflow a checked int32
 // multiply — this only works if the compiler keeps every element genuinely
-// int64 through construction, access, and update. Nested List[List[int64]]
-// isn't supported yet (list elements must be a value type, str, or a
-// struct — see stenopos-semantic/src/body.rs), so each matrix is
-// List[Row64] where Row64 wraps a List[int64].
+// int64 through construction, access, and update. Each matrix is
+// List[Row64] where Row64 wraps a List[int64] (a plain List[List[int64]]
+// works too; this program predates it).
 struct Row64 {
     List[int64] cells
 }

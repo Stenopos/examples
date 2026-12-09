@@ -10,9 +10,13 @@
 //   Pi 3  (BCM2837): 0x3F00_0000
 //   Pi 4  (BCM2711): 0xFE00_0000   <- change PERIPHERAL_BASE for a Pi 4
 //
-// Build (conceptual — the freestanding target is Phase 18):
-//   stenopos build --target aarch64-none-elf --no-std bare_metal.sten
+// Build for the freestanding aarch64 target, with a linker script that puts
+// `_start` at 0x80000 (kernel8.ld):
+//   stenopos build bare_metal.sten bare_metal --target aarch64-none --link-script kernel8.ld
 //   llvm-objcopy -O binary bare_metal kernel8.img   # copy to the SD card
+// It does not build yet: int32 values are passed where uint32 and uint8 are
+// expected (line 84 on), which the compiler now refuses; see
+// scripts/quarantine.txt.
 // Run under QEMU:
 //   qemu-system-aarch64 -M raspi3b -kernel kernel8.img -serial stdio
 
