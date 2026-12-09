@@ -17,6 +17,6 @@ shipped toolchain.
 stenopos run fibonacci.sten
 ```
 
-A note on style: Stenopos collections are value types, so these examples either
-return new data or pass a `List` directly to a helper that updates it in place
-(`.set()`/`.get()`), rather than mutating a collection wrapped inside a struct.
+A note on style: a function parameter borrows its argument, so a helper that
+calls `.set()` or `.push()` on a `List` parameter updates the caller's list in
+place; these examples either do that or return new data.

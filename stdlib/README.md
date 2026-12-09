@@ -18,8 +18,8 @@ stenopos run sorting.sten
 
 ## Proving a program is leak-free — the memory ledger
 
-Any Stenopos binary can report whether its heap balanced, with no valgrind needed
-(works on release builds and other architectures too). Set `STENOPOS_MEMLOG`:
+A draft build on Linux can report whether its heap balanced, with no valgrind
+needed (a release build leaves the ledger out). Set `STENOPOS_MEMLOG`:
 
 ```bash
 STENOPOS_MEMLOG=1 stenopos run sorting.sten
