@@ -7,14 +7,13 @@
 #
 # <tracked-by> is where the missing piece is tracked: an audit probe in
 # Syntagma's tests/audit/probes/ (it passes when the feature lands), a PLAN
-# milestone in the design repository, `unplanned` (no plan has it: the example
-# needs rewriting or a decision), or `-` (nothing is missing).
+# milestone or ADR in the design repository, or `-` (nothing is missing).
 #
 # Remove a line as soon as its example works.
 skip  data/tuples.sten                fn-tuple-return     tuples are 1.0 (ADR-0042)
 skip  error_handling/with_block.sten  err-with-file       with (File f = open(...)) is 1.0
-skip  advanced/unsafe.sten            types-unsafe-cast   pointer arithmetic and unsafe_cast are 1.0; std.mem (heap allocation through raw pointers) is unplanned
+skip  advanced/unsafe.sten            ADR-0081            pointer arithmetic and std.mem (heap allocation through raw pointers)
 skip  showcase/kernel_module.sten     M9                  a Linux kernel module: needs a kernel build and @section on a const
 skip  showcase/bare_metal.sten        M9                  Raspberry Pi bare-metal kernel: needs a freestanding aarch64 target
-skip  showcase/ml_pipeline.sten       unplanned           spawn of a block, and a BLAS library to link
+skip  showcase/ml_pipeline.sten       ADR-0081            spawn of a block, and a BLAS library to link
 build showcase/web_server.sten        -                   an HTTP server that listens on port 8080 until stopped
