@@ -1,63 +1,67 @@
-// Classes — inheritance, override, abstract-style base classes, and visibility
+// Classes, traits and visibility
 //
-// Classes are values with inheritance: parent classes are named with `:`,
-// methods reach the receiver through `this` (no explicit `self` parameter),
-// and `parent.method()` calls up the chain. Fields and methods are private by
-// default; `pub` exposes them.
-//
-// `abstract` classes and methods are part of the 1.0 language; until then the
-// Shape base class gives `area` a virtual default that every subclass
-// overrides.
+// A `class` is a struct written with another keyword: fields, methods that
+// reach the value through `this` (no explicit `self` parameter), and `pub`
+// to expose a member (private by default). Stenopos has no inheritance:
+// behaviour several types share lives in a trait, whose methods may have
+// bodies (default methods) that each type keeps or replaces.
 
-class Animal {
-    pub str name
-    int64 age
-
-    virtual func speak() -> void {
+trait Animal {
+    func name() -> str
+    func speak() -> void {
         println("generic animal sound")
     }
-
-    pub func describe() -> void {
-        println("I am {this.name}")
+    func describe() -> void {
+        println("I am {this.name()}")
     }
 }
 
-class Dog : Animal {
+class Dog {
+    pub str name
+    int64 age
     str breed
-
-    override func speak() -> void {
-        parent.speak()
-        println("Woof!")
-    }
 
     pub func fetch() -> void {
         println("Fetching ball...")
     }
 }
 
-class Cat : Animal {
-    bool indoor
-
-    override func speak() -> void {
-        println("Meow!")
+impl Animal for Dog {
+    pub func name() -> str {
+        return this.name.clone()
     }
+    pub func speak() -> void {
+        println("Woof!")
+    }
+}
+
+class Cat {
+    pub str name
+    int64 age
+    bool indoor
 
     pub func purr() -> void {
         println("Purring...")
     }
 }
 
-class Shape {
-    virtual func area() -> float64 {
-        return 0.0
+impl Animal for Cat {
+    pub func name() -> str {
+        return this.name.clone()
     }
 }
 
-class Rectangle : Shape {
+trait Shape {
+    func area() -> float64
+}
+
+class Rectangle {
     float64 width
     float64 height
+}
 
-    override func area() -> float64 {
+impl Shape for Rectangle {
+    pub func area() -> float64 {
         return this.width * this.height
     }
 }
@@ -87,7 +91,7 @@ func main() -> void {
 
     Cat c = Cat { name: "Tom", age: 5, indoor: true }
     c.describe()
-    c.speak()
+    c.speak()                        // the trait's default
     c.purr()
 
     // Polymorphism goes through `dyn`

@@ -1,5 +1,5 @@
 // Example: Modules and Imports
-// Demonstrates: module declarations, pub / private / protected, every import
+// Demonstrates: module declarations, pub / private, every import
 // form (one name, a list, `*`, a whole module, `as`), relative imports,
 // re-exports and module-qualified names.
 //
@@ -40,17 +40,21 @@ pub func is_valid(Config c) -> bool {
     return validate_name(c.name)
 }
 
-// Protected: open to the class, its subclasses and this module.
+// A private field, set by a constructor in this module.
 pub class BaseHandler {
-    protected str prefix
+    str prefix
 
     pub func handle(str input) -> str {
         return format_output(input)
     }
 
-    protected func format_output(str input) -> str {
+    pub func format_output(str input) -> str {
         return "{prefix}: {input}"       // a field, named without `this.`
     }
+}
+
+pub func handler(str prefix) -> BaseHandler {
+    return BaseHandler { prefix: prefix }
 }
 
 // --- A submodule, imported relatively ---
@@ -76,14 +80,18 @@ module app
 
 import app.api.*                         // Config, create_config, summary
 import app.models.is_valid               // one name, without braces
-import app.models.{BaseHandler, VERSION}
+import app.models.{BaseHandler, handler, VERSION}
 import app.models as models              // models.MAX_CONNECTIONS
 import std.math                          // math.sqrt(...)
 import std.collections.{range, sum_i32}
 
-pub class LoudHandler : BaseHandler {
+// Built from a BaseHandler (a field), not derived from one: Stenopos has
+// no inheritance.
+pub class LoudHandler {
+    BaseHandler base
+
     pub func shout(str input) -> str {
-        return this.format_output(input) + "!"
+        return this.base.format_output(input) + "!"
     }
 }
 
@@ -96,7 +104,7 @@ func main() -> int32 {
     println("sqrt(16) = {root}")
     println("max connections: {models.MAX_CONNECTIONS}")
 
-    LoudHandler h = LoudHandler { prefix: "log" }
+    LoudHandler h = LoudHandler { base: handler("log") }
     println(h.shout("ready"))
 
     HashMap[str, int32] counts = map_new()
