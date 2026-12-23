@@ -1,18 +1,18 @@
 // Example: Try / Catch / Finally
-// Demonstrates: try block, catch, finally always runs, rethrowing to an outer
-// handler
+// Demonstrates: try block, catch clauses by kind, finally always runs,
+// rethrowing with a cause
 //
-// `throw("message")` raises an error and `catch (Error e)` receives it; `{e}`
-// formats its message. Typed errors with several `catch` arms tried in order
-// (`catch (IOError e)`, `catch (ParseError e)`, ...) and an `e.message` field
-// are part of the 1.0 language, so this example tags each error's message
-// with its kind instead.
+// What `throw` raises is an Error (ADR-0044 D2): a `kind`, a `message` and
+// the `cause` that led to it. `catch (ParseError e)` takes the errors of
+// that kind, `catch (Error e)` any; the clauses are tried in order. `{e}`
+// formats the message. std.error makes errors with a kind.
 
 import std.convert.{is_int, parse_int}
+import std.error.{error, wrap}
 
 func parse_number(str s) -> int32 {
     if (!is_int(s)) {
-        throw("ParseError: not a number: '{s}'")
+        throw(error("ParseError", "not a number: '{s}'"))
     }
     return parse_int(s)
 }
@@ -21,7 +21,7 @@ func parse_number(str s) -> int32 {
 func read_config(str path) -> str {
     str text = read_file(path)
     if (text.len() == 0) {
-        throw("IoError: cannot read {path}")
+        throw(error("IoError", "cannot read {path}"))
     }
     return text.trim()
 }
@@ -32,8 +32,10 @@ func load_port(str path) -> void {
         str raw = read_config(path)
         int32 port = parse_number(raw)
         println("Port: {port}")
-    } catch (Error e) {
-        println("Config problem: {e}")
+    } catch (ParseError e) {
+        println("Config problem: {e.kind}: {e}")
+    } catch (IoError e) {
+        println("Config problem: {e.kind}: {e}")
     } finally {
         // Runs whether an error was thrown or not
         println("Config load attempt finished")
@@ -45,7 +47,7 @@ func demo_rethrow() -> void {
         discard parse_number("not-a-number")
     } catch (Error e) {
         println("Caught, logging, then rethrowing...")
-        throw("{e}")
+        throw(wrap("ConfigError", "bad port", e))
     }
 }
 
@@ -61,7 +63,8 @@ func main() -> void {
     // Outer handler catches the rethrown error
     try {
         demo_rethrow()
-    } catch (Error e) {
-        println("Outer caught: {e}")
+    } catch (ConfigError e) {
+        Error why = e.cause!!
+        println("Outer caught: {e.kind}: {e}, because {why.kind}: {why}")
     }
 }

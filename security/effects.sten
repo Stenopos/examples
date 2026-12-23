@@ -31,6 +31,8 @@ func log_message(str msg) -> void {
     println("[LOG] {msg}")
 }
 
+import std.net.{Conn, connect, close}
+
 // File access needs the File capability
 @cap(File)
 func read_config(str path) -> str {
@@ -40,13 +42,13 @@ func read_config(str path) -> str {
 // The network needs the Network capability
 @cap(Network)
 func ping(str host, int32 port) -> bool {
-    // tcp_connect is the network built-in under std.net
-    int32 fd = tcp_connect(host, port)
-    if (fd < 0) {
+    try {
+        Conn c = connect(host, port)
+        discard close(c)
+        return true
+    } catch (NetError e) {
         return false
     }
-    discard tcp_close(fd)
-    return true
 }
 
 // A function declares every capability it uses, its callees' included

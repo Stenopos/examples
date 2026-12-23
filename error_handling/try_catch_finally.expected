@@ -5,4 +5,4 @@ Config load attempt finished
 Config problem: ParseError: not a number: 'eighty'
 Config load attempt finished
 Caught, logging, then rethrowing...
-Outer caught: ParseError: not a number: 'not-a-number'
+Outer caught: ConfigError: bad port, because ParseError: not a number: 'not-a-number'
