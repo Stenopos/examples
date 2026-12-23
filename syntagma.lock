@@ -1,3 +1,3 @@
 # The Syntagma commit whose compiler (and std.lock) CI builds and checks
 # this repository with (Infra's `programs` pipeline).
-commit 57ec78f72af585be645bc8ed6213a978baaa5746
+commit 90a7327d0a0bbf5f43dfd4e20d28dce3e61206d9
