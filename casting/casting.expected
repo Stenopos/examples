@@ -4,6 +4,6 @@ bool true -> int32 1
 int32 100 -> float64 100
 cast[int64](10) + 20 = 30
 int32 7 -> int64 7 -> float64 7
-5 / 3 as float64 = 1.66667
+5 / 3 as float64 = 1.6666666666666667
 int32 -1 -> int64 -1, uint32 max -> int64 4294967295
 Casting demo complete
