@@ -19,4 +19,5 @@ stenopos run fibonacci.sten
 
 A note on style: a function parameter borrows its argument, so a helper that
 calls `.set()` or `.push()` on a `List` parameter updates the caller's list in
-place; these examples either do that or return new data.
+place. Such a parameter is declared `mut` and the call says `mut` too
+(`sort_in_place(mut xs)`); these examples either do that or return new data.

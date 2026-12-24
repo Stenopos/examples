@@ -52,7 +52,7 @@ func spawn_task(Kernel k, str name, int32 steps) -> Kernel {
 
 // One quantum for one task: run a single step, advance its pc, and finish it
 // when it has used all its steps. Returns true if the task did work this tick.
-func run_quantum(List[str] names, List[int32] pc, List[int32] steps, List[int32] state, int32 pid) -> bool {
+func run_quantum(List[str] names, mut List[int32] pc, List[int32] steps, mut List[int32] state, int32 pid) -> bool {
     if (state.get(pid) == 2) {          // Finished
         return false
     }
@@ -68,7 +68,7 @@ func run_quantum(List[str] names, List[int32] pc, List[int32] steps, List[int32]
 
 // The scheduler: round-robin over the process table until every task is
 // Finished. This is the kernel's main loop.
-func schedule(Kernel k) -> void {
+func schedule(mut Kernel k) -> void {
     int32 n = cast[int32](k.names.len())
     bool any = true
     int32 tick = 0
@@ -76,7 +76,7 @@ func schedule(Kernel k) -> void {
         any = false
         int32 pid = 0
         while (pid < n) {
-            if (run_quantum(k.names, k.pc, k.steps, k.state, pid)) {
+            if (run_quantum(k.names, mut k.pc, k.steps, mut k.state, pid)) {
                 any = true
             }
             pid = pid + 1
@@ -92,5 +92,5 @@ func main() -> void {
     k = spawn_task(k, "shell", 3)
     k = spawn_task(k, "logger", 1)
     println("kernel: scheduling {k.names.len()} tasks")
-    schedule(k)
+    schedule(mut k)
 }

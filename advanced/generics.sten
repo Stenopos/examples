@@ -47,11 +47,11 @@ func print_all[T: Printable](List[T] items) -> void {
 struct Stack[T] {
     List[T] items
 
-    func push(T item) -> void {
+    mut func push(T item) -> void {
         this.items.push(item)
     }
 
-    func pop() -> T? {
+    mut func pop() -> T? {
         if (this.items.len() == 0) {
             return null
         }

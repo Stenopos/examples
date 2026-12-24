@@ -27,7 +27,7 @@ func hash_of(str key) -> int32 {
 }
 
 // Insert or update: probe forward until an empty slot or the same key.
-func put(List[str] keys, List[int32] vals, List[bool] used, str key, int32 value) -> void {
+func put(mut List[str] keys, mut List[int32] vals, mut List[bool] used, str key, int32 value) -> void {
     int32 slot = hash_of(key)
     int32 tries = 0
     while (tries < capacity()) {
@@ -71,10 +71,10 @@ func main() -> void {
         i = i + 1
     }
 
-    put(keys, vals, used, "one", 1)
-    put(keys, vals, used, "two", 2)
-    put(keys, vals, used, "three", 3)
-    put(keys, vals, used, "two", 22)      // update
+    put(mut keys, mut vals, mut used, "one", 1)
+    put(mut keys, mut vals, mut used, "two", 2)
+    put(mut keys, mut vals, mut used, "three", 3)
+    put(mut keys, mut vals, mut used, "two", 22)      // update
     println("one   = {get(keys, vals, used, "one")}")
     println("two   = {get(keys, vals, used, "two")}")
     println("three = {get(keys, vals, used, "three")}")

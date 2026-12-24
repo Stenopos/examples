@@ -6,7 +6,7 @@ struct Person {
     str name
     int32 age
 }
-func birthday(Person p) -> int32 {
+func birthday(mut Person p) -> int32 {
     p.age = p.age + 1      // changes the caller's person
     return p.age
 }
@@ -19,7 +19,7 @@ func make_person(str who, int32 age) -> Person {
 }
 func main() -> void {
     Person a = Person { name: "Alice", age: 30 }
-    println("next = {birthday(a)}")
+    println("next = {birthday(mut a)}")
     println("now = {a.age}")          // 31: the parameter borrowed `a`
     println(describe(a))
     println(a.name)                    // still valid after the call

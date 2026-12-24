@@ -70,7 +70,7 @@ class Counter {
     int64 count
     pub str name
 
-    pub func increment() -> void {
+    pub mut func increment() -> void {
         this.count += 1
     }
 
@@ -78,7 +78,7 @@ class Counter {
         return this.count
     }
 
-    func reset() -> void {
+    mut func reset() -> void {
         this.count = 0
     }
 }

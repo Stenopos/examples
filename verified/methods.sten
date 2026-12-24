@@ -10,7 +10,7 @@ struct Rect {
         return this.width * this.height
     }
 
-    func scale(int32 factor) -> void {
+    mut func scale(int32 factor) -> void {
         this.width = this.width * factor
         this.height = this.height * factor
     }
@@ -19,7 +19,7 @@ struct Rect {
 struct Counter {
     int32 count
 
-    func increment() -> void {
+    mut func increment() -> void {
         this.count += 1
     }
 
