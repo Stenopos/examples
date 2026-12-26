@@ -21,6 +21,7 @@ steps:
       - stenopos-checks
       # The seed the compiler is built from: the release the pinned commit is in.
       - stenopos-fetch-seed syntagma.lock .seed
+      - stenopos-fetch-toolchain syntagma.lock .toolchain
 
   - name: compile
     # Build `stenopos` at the Syntagma commit pinned in syntagma.lock (from the
@@ -43,7 +44,12 @@ steps:
         chmod +x "$seed"
         git clone -q "$base/std.git" ../std
         git -C ../std checkout -q "$(awk '$1=="commit"{print $2}' ../Syntagma/std.lock)"
-        bash ../Syntagma/scripts/build-compiler.sh "$seed" ../stenopos
+        # The published build of the pinned commit when the channels have it
+        # (stenopos-fetch-toolchain, in checks); else built from the seed.
+        if [ -x .toolchain/bin/stenopos ]; then cp .toolchain/bin/stenopos ../stenopos; else
+          bash ../Syntagma/scripts/build-compiler.sh "$seed" ../stenopos
+        fi
+        rm -rf .toolchain                 # its std is not this repository's code
         export STENOPOS="$PWD/../stenopos" STENOPOS_STD="$PWD/../std" STENOPOS_RUNTIME="$PWD/../Syntagma/runtime/stenopos_runtime.c"
         # VALGRIND=1: every program that should pass must also be leak-free
         # and touch only memory it owns.
