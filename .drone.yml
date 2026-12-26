@@ -28,7 +28,7 @@ steps:
     # seed, so the programs compile with exactly that compiler), with the std
     # that commit pins, then run every program through scripts/check.sh,
     # under valgrind.
-    image: rust:1.80
+    image: ${DRONE_GIT_HTTP_URL:8:18}/stenopos/build:latest
     commands:
       - |
         set -eu
@@ -38,7 +38,7 @@ steps:
         git clone -q "$base/Syntagma.git" ../Syntagma
         git -C ../Syntagma checkout -q "$pin"
         bash ../Syntagma/scripts/ci-llvm.sh
-        apt-get install -y -qq valgrind
+        command -v valgrind >/dev/null || { apt-get update -qq && apt-get install -y -qq valgrind; }
         seed="$PWD/.seed"
         if [ -f ../Syntagma/ci/seed/stenopos-bootstrap-seed-x86_64 ]; then seed="$PWD/../Syntagma/ci/seed/stenopos-bootstrap-seed-x86_64"; fi
         chmod +x "$seed"
