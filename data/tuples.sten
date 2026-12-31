@@ -1,13 +1,32 @@
 // Tuples — tuple creation, return, and destructuring
 //
-// Tuples are part of the 1.0 language and are not implemented yet; see
-// scripts/quarantine.txt.
+// A tuple holds two to six values of any types: `(int32, str)`. Destructure
+// one in a declaration or a `for`; read a field as `_0`, `_1`, ...
 
 func get_pair() -> (int32, int32) {
     return (10, 20)
 }
 
+func divmod(int32 a, int32 b) -> (int32, int32) {
+    return (a / b, a % b)
+}
+
 func main() -> int32 {
     (int32 x, int32 y) = get_pair()
-    return x + y
+    println("x + y = {x + y}")
+
+    (int32 q, int32 r) = divmod(17, 5)
+    println("17 = 5 * {q} + {r}")
+
+    (str, int32) best = ("ada", 9)
+    println("best: {best._0} with {best._1}")
+
+    List[(str, int32)] scores = [("ada", 3), ("bo", 5)]
+    int32 total = 0
+    for ((name, score) in scores) {
+        println("{name}: {score}")
+        total += score
+    }
+    println("total {total}")
+    return 0
 }

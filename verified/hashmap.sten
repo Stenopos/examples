@@ -1,5 +1,5 @@
 // HashMap[str, V] — a string-keyed hash map (what interners and symbol tables
-// need). insert (overwrites), get, contains, len. Value types and str values;
+// need). insert (overwrites), get (null when the key is absent), contains, len. Value types and str values;
 // keys and str values are owned and freed at scope exit (NOVA), no leaks.
 func main() -> void {
     HashMap[str, int32] ages = map_new()
@@ -7,7 +7,7 @@ func main() -> void {
     ages.insert("bob", 25)
     ages.insert("alice", 31)          // overwrites
     println("count = {ages.len()}")
-    int32 a = ages.get("alice")
+    int32 a = ages.get("alice")!!
     println("alice = {a}")
     if (ages.contains("bob")) {
         println("has bob")
@@ -15,12 +15,14 @@ func main() -> void {
     if (!ages.contains("carol")) {
         println("no carol")
     }
+    println("carol = {ages.get("carol") ?? -1}")
+    println("dave = {ages.get_or("dave", 0)}")
 
     HashMap[str, str] caps = map_new()
     caps.insert("france", "paris")
     str country = "japan"
     caps.insert(country, "tokyo")     // key is cloned; country stays valid
-    println(caps.get("france"))
-    println(caps.get("japan"))
+    println(caps.get("france")!!)
+    println(caps.get("japan") ?? "?")
     println(country)
 }

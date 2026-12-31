@@ -2,6 +2,8 @@ count = 2
 alice = 31
 has bob
 no carol
+carol = -1
+dave = 0
 paris
 tokyo
 japan

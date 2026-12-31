@@ -11,8 +11,6 @@
 # needs fixing for today's language), or `-` (nothing is missing).
 #
 # Remove a line as soon as its example works.
-skip  data/tuples.sten                fn-tuple-return     tuples are 1.0 (ADR-0042)
-skip  error_handling/with_block.sten  err-with-file       with (File f = open(...)) is 1.0
 skip  advanced/unsafe.sten            ADR-0081            pointer arithmetic and std.mem (heap allocation through raw pointers)
 skip  showcase/kernel_module.sten     M9                  a Linux kernel module: needs a kernel build and @section on a const
 skip  showcase/bare_metal.sten        rewrite             Raspberry Pi bare-metal kernel: on aarch64-none its int32 arguments to uint32/uint8 parameters are refused (line 84 on)

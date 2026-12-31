@@ -1,12 +1,11 @@
 // Example: With Block (Resource Management)
 // Demonstrates: with block acquiring and auto-releasing resources, even on error
 //
-// `with` works for locks today (see concurrency/mutex.sten). Holding a file
-// with `with (File f = open(path)) { ... }` is part of the 1.0 language, so
-// this example does not compile yet; see scripts/quarantine.txt.
+// `with` takes any value with a `close()` method: a lock (see
+// concurrency/mutex.sten) or std.fs's File. The block calls close at the
+// end, on every path, even if an error is thrown.
 
-// Any type with an open and a close works with with blocks.
-// The block calls close at the end — even if an error is thrown.
+import std.fs.{File, open, create}
 
 @cap(File)
 func read_one(str path) -> void {
@@ -20,7 +19,7 @@ func read_one(str path) -> void {
 
 @cap(File)
 func write_one(str path, str data) -> void {
-    with (File f = open(path)) {
+    with (File f = create(path)) {
         f.write(data)
     }
 }
@@ -29,8 +28,8 @@ func write_one(str path, str data) -> void {
 func nested_resources() -> void {
     // Nested with blocks: opened outside in, closed inside out
     with (File src = open("/tmp/stenopos-with-input.txt")) {
-        with (File dst = open("/tmp/stenopos-with-output.txt")) {
-            str line = src.read_line()
+        with (File dst = create("/tmp/stenopos-with-output.txt")) {
+            str line = src.read_line() ?? ""
             dst.write(line.trim())
         }
     }

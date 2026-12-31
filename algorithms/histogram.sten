@@ -62,11 +62,7 @@ func main() -> int32 {
         int64 size = sizes.get(i)
         int64 bucket64 = size / bucket_span
         str bucket_key = "{bucket64}"
-        int64 count = 0
-        if (hist.contains(bucket_key)) {
-            count = hist.get(bucket_key)
-        }
-        int64 next = count + 1
+        int64 next = hist.get_or(bucket_key, 0) + 1
         hist.insert(bucket_key, next)
         i += 1
     }
@@ -75,7 +71,7 @@ func main() -> int32 {
     buckets.sort()
     int64 total = 0
     for (b in buckets) {
-        int64 c = hist.get(b)
+        int64 c = hist.get(b)!!
         println("bucket {b}: {c}")
         total = total + c
     }

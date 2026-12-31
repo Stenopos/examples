@@ -44,10 +44,7 @@ func count_matching(List[int32] values, Callback keep) -> int32 {
 }
 
 func lookup(Index[UserId] ids, Name name) -> Optional[UserId] {
-    if (ids.contains(name)) {
-        return ids.get(name)
-    }
-    return null
+    return ids.get(name)              // null when the name is absent
 }
 
 func main() -> int32 {
@@ -73,6 +70,6 @@ func main() -> int32 {
 
     StringMap env = map_new()
     env.insert("HOME", "/home/ada")
-    println("HOME={env.get("HOME")}")
+    println("HOME={env.get("HOME") ?? ""}")
     return 0
 }
