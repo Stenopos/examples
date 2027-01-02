@@ -43,11 +43,11 @@ kept, written as it will work.
 | `basics/` | Hello world, types, constants, math, functions, checked overflow |
 | `control_flow/` | If/else, loops, match/case, break/continue |
 | `data/` | Arrays, strings, tuples, enums, structs, classes |
-| `ownership/` | Value semantics, deep copies, borrowing parameters, discard |
+| `ownership/` | Value semantics, deep copies, borrowing parameters, discard, `@unique` values and `Drop` |
 | `casting/` | Explicit numeric conversions with `cast[T]` |
 | `concurrency/` | Hemerodromes (green threads), channels, atomics, mutex, rwlock, spinlock, semaphore |
 | `error_handling/` | try/catch/finally, with blocks, defer |
-| `security/` | Taint tracking, effects, capabilities, constant-time secrets, sensitive data |
+| `security/` | Taint tracking, effects, capabilities (tokens and `Cap[Fd]` values, lending), constant-time secrets, sensitive data |
 | `advanced/` | Unsafe, FFI, generics, traits, closures, modules, annotations, contracts, nullable, pattern matching |
 | `algorithms/` | BFS, Dijkstra, histograms, matrices, statistics over nested collections |
 | `college/` | Classic computer-science exercises |
