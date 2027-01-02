@@ -1,0 +1,53 @@
+// Example: Capabilities as Values
+// Demonstrates: std.cap's Cap[Fd], a capability that can be moved but not
+// copied or forged, closed exactly once; and lending one for a call
+//
+// A `Cap[Fd]` is an open file: holding it is the right to use it. It is
+// `@unique` (see ownership/unique_values.sten), so it is never copied, and
+// its descriptor is closed when its last owner lets it go. Code outside
+// std.cap can't make one from a number: the only ways to get one are to open
+// a file (which needs `@cap(File)`) or to be handed one. The same values
+// travel between processes through an interface (design ADR-0087).
+//
+// A trait method can take a parameter as `lend`: the implementation may use
+// it during the call but can't keep it, so the caller has it again
+// afterwards. The compiler refuses an implementation that keeps it.
+
+import std.cap.{Cap, Fd, create, open_read}
+import std.fs.{remove}
+
+trait Logger {
+    mut func log(lend Cap[Fd] out, str line) -> void
+}
+
+struct Counted {
+    int32 lines
+}
+
+impl Logger for Counted {
+    @cap(File)
+    mut func log(Cap[Fd] out, str line) -> void {
+        this.lines += 1
+        out.write("{this.lines}: {line}\n".to_bytes())
+    }
+}
+
+// Takes the capability and keeps it (here, until it returns): the caller's
+// moves in, and the file is closed when this function ends.
+@cap(File)
+func finish(Cap[Fd] out) -> void {
+    out.write("-- end\n".to_bytes())
+}
+
+@cap(File)
+func main() -> void {
+    str path = "capability_values.log"
+    Cap[Fd] out = create(path)
+    Counted log = Counted { lines: 0 }
+    log.log(out, "opened")
+    log.log(out, "lent again, still ours")
+    finish(out)
+    Cap[Fd] back = open_read(path)
+    print(back.read(4096).to_str())
+    remove(path)
+}

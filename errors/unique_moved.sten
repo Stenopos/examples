@@ -1,0 +1,16 @@
+// Error: using a `@unique` value after it moved
+//
+// A `@unique` value has one owner. `b = a` moves it, so `a` can't be used
+// afterwards: there is no second copy to read.
+
+@unique
+struct Key {
+    int32 id
+}
+
+func main() -> void {
+    Key a = Key { id: 1 }
+    Key b = a
+    println(a.id)
+    println(b.id)
+}

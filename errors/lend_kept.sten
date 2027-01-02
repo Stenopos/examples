@@ -1,0 +1,30 @@
+// Error: keeping a value that was only lent
+//
+// A trait method's `lend` parameter is the caller's again when the call
+// returns. An implementation that stores it somewhere is refused.
+
+@unique
+struct Key {
+    int32 id
+}
+
+trait Door {
+    mut func try_key(lend Key k) -> bool
+}
+
+struct Lock {
+    List[Key] tried
+}
+
+impl Door for Lock {
+    mut func try_key(Key k) -> bool {
+        this.tried.push(k)
+        return false
+    }
+}
+
+func main() -> void {
+    Lock l = Lock { tried: list_new() }
+    Key k = Key { id: 7 }
+    println(l.try_key(k))
+}

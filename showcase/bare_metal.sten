@@ -14,9 +14,6 @@
 // `_start` at 0x80000 (kernel8.ld):
 //   stenopos build bare_metal.sten bare_metal --target aarch64-none --link-script kernel8.ld
 //   llvm-objcopy -O binary bare_metal kernel8.img   # copy to the SD card
-// It does not build yet: int32 values are passed where uint32 and uint8 are
-// expected (line 84 on), which the compiler now refuses; see
-// scripts/quarantine.txt.
 // Run under QEMU:
 //   qemu-system-aarch64 -M raspi3b -kernel kernel8.img -serial stdio
 
@@ -43,6 +40,11 @@ const uint64 UART0_LCRH = UART0_BASE + 0x2C  // line control
 const uint64 UART0_CR   = UART0_BASE + 0x30  // control
 const uint64 UART0_IMSC = UART0_BASE + 0x38  // interrupt mask
 
+// Register values, as the uint32 the registers hold
+const uint32 PINS_14_15  = 0xC000   // GPPUDCLK0: pins 14 and 15, the UART's
+const uint32 LCRH_8N1    = 0x70     // LCRH: FIFOs on (bit 4), 8-bit words (bits 5-6)
+const uint32 CR_ENABLE   = 0x301    // CR: UART (bit 0), transmit (8), receive (9)
+
 // UART flag register bits
 const uint32 UART_FR_RXFE = 0x10             // receive FIFO empty
 const uint32 UART_FR_TXFF = 0x20             // transmit FIFO full
@@ -54,14 +56,14 @@ const uint32 UART_FR_TXFF = 0x20             // transmit FIFO full
 func mmio_write(uint64 addr, uint32 value) -> void {
     unsafe {
         ptr[uint32] reg = cast[ptr[uint32]](addr)
-        *reg = value
+        volatile_write(reg, value)
     }
 }
 
 func mmio_read(uint64 addr) -> uint32 {
     unsafe {
         ptr[uint32] reg = cast[ptr[uint32]](addr)
-        return *reg
+        return volatile_read(reg)
     }
 }
 
@@ -85,7 +87,7 @@ func uart_init() -> void {
     //    pull-up/down state.
     mmio_write(GPPUD, 0)
     delay(150)
-    mmio_write(GPPUDCLK0, (1 << 14) | (1 << 15))
+    mmio_write(GPPUDCLK0, PINS_14_15)
     delay(150)
     mmio_write(GPPUDCLK0, 0)
 
@@ -95,13 +97,13 @@ func uart_init() -> void {
     mmio_write(UART0_FBRD, 3)
 
     // 4. 8-bit words, enable FIFOs (bits: WLEN=0b11 << 5, FEN << 4).
-    mmio_write(UART0_LCRH, (1 << 4) | (1 << 5) | (1 << 6))
+    mmio_write(UART0_LCRH, LCRH_8N1)
 
     // 5. Mask all interrupts (we poll).
     mmio_write(UART0_IMSC, 0)
 
     // 6. Enable UART, transmit, and receive.
-    mmio_write(UART0_CR, (1 << 0) | (1 << 8) | (1 << 9))
+    mmio_write(UART0_CR, CR_ENABLE)
 }
 
 func uart_put(uint8 byte) -> void {
@@ -122,7 +124,7 @@ func uart_get() -> uint8 {
 
 func uart_write(str s) -> void {
     for (i in 0..<s.len()) {
-        uint8 ch = cast[uint8](s[i])
+        uint8 ch = cast[uint8](s.byte_at(i))
         // Translate LF to CRLF for serial terminals.
         if (ch == 0x0A) {
             uart_put(0x0D)
@@ -144,16 +146,23 @@ func uart_writeln(str s) -> void {
 func banner() -> void {
     uart_writeln("")
     uart_writeln("  Stenopos OS — Raspberry Pi bare metal (aarch64)")
-    uart_writeln("  Memory-safe systems code, no libc, no allocator.")
+    uart_writeln("  Memory-safe systems code, no C library.")
     uart_writeln("  Commands: help, ping, halt")
     uart_writeln("")
 }
 
-// Read one CR/LF-terminated line into a fixed buffer, echoing as we go.
-// Returns the number of bytes read.
-func uart_read_line(ptr[uint8] buffer, int32 max) -> int32 {
-    int32 len = 0
-    while (len < max - 1) {
+// One line typed at the shell: up to 63 bytes, a byte to each element (a
+// fixed-size array holds uint8 only as a local yet), then a 0.
+struct Line {
+    uint32[64] bytes
+    int32 len
+}
+
+// Read one CR/LF-terminated line, echoing as we go.
+func uart_read_line() -> Line {
+    uint32[64] empty = zeroed()
+    Line line = Line { bytes: empty, len: 0 }
+    while (line.len < 63) {
         uint8 ch = uart_get()
         if (ch == 0x0D || ch == 0x0A) {
             uart_put(0x0D)
@@ -161,50 +170,39 @@ func uart_read_line(ptr[uint8] buffer, int32 max) -> int32 {
             break
         }
         // Backspace / delete.
-        if ((ch == 0x08 || ch == 0x7F) && len > 0) {
-            len -= 1
+        if ((ch == 0x08 || ch == 0x7F) && line.len > 0) {
+            line.len -= 1
             uart_write("\x08 \x08")
             continue
         }
         uart_put(ch)          // echo
-        unsafe {
-            ptr[uint8] slot = buffer + len
-            *slot = ch
-        }
-        len += 1
+        line.bytes[line.len] = cast[uint32](ch)
+        line.len += 1
     }
-    unsafe {
-        ptr[uint8] terminator = buffer + len
-        *terminator = 0
-    }
-    return len
+    line.bytes[line.len] = 0
+    return line
 }
 
-// Compare a NUL-terminated command buffer against a literal.
-func matches(ptr[uint8] buffer, str command) -> bool {
-    for (i in 0..<command.len()) {
-        unsafe {
-            ptr[uint8] slot = buffer + cast[int32](i)
-            if (*slot != cast[uint8](command[i])) {
-                return false
-            }
+// Whether the line is exactly `command`.
+func matches(Line line, str command) -> bool {
+    int32 n = cast[int32](command.len())
+    if (n != line.len) {
+        return false
+    }
+    for (i in 0..<n) {
+        if (line.bytes[i] != cast[uint32](command.byte_at(i))) {
+            return false
         }
     }
-    // Ensure the command ended here (next byte is the NUL terminator).
-    unsafe {
-        ptr[uint8] slot = buffer + cast[int32](command.len())
-        return *slot == 0
-    }
+    return true
 }
 
 @no_return
 func shell() -> void {
-    uint8[64] line_storage = zeroed()
-    repeat {
+    while (true) {
         uart_write("stenopos> ")
-        ptr[uint8] buffer = &line_storage[0]
-        int32 n = uart_read_line(buffer, 64)
-        if (n == 0) {
+        Line buffer = uart_read_line()
+        if (buffer.len == 0) {
             continue
         }
         if (matches(buffer, "help")) {
@@ -227,20 +225,63 @@ func shell() -> void {
 // ---------------------------------------------------------------------------
 
 // Placed in the .text.boot section so the linker script puts it first, at
-// the load address the GPU jumps to (0x80000).
+// the load address the firmware jumps to (0x80000). Every core starts here:
+// all but core 0 wait forever; core 0 takes the stack kernel8.ld reserves
+// and runs main. `@naked`: there is no stack yet for a prologue to use.
+@naked
 @section(".text.boot")
-@no_return
 pub func _start() -> void {
+    unsafe {
+        asm {
+            "mrs x1, mpidr_el1"
+            "and x1, x1, #3"
+            "cbz x1, 2f"
+            "1: wfe"
+            "b 1b"
+            "2: ldr x1, =__stack_top"
+            "mov sp, x1"
+            "bl main"
+            "3: wfe"
+            "b 3b"
+        }
+    }
+}
+
+func main() -> void {
     uart_init()
     banner()
     shell()
+}
+
+// ---------------------------------------------------------------------------
+// What the board runtime asks of a board
+// ---------------------------------------------------------------------------
+// A freestanding program supplies its console, how to stop, and where its
+// heap is. In a tagma project, Tagma.toml's [target] and [layout] write these;
+// a single file defines them itself.
+
+func stenopos_console_put(uint8 c) -> void {
+    uart_put(c)
+}
+
+func stenopos_halt() -> void {
+    halt()
+}
+
+// 1 MiB at 2 MiB, above the image and its stack (kernel8.ld).
+func stenopos_heap_start() -> uint64 {
+    return 0x200000
+}
+
+func stenopos_heap_size() -> uint64 {
+    return 0x100000
 }
 
 // Park the CPU: wait-for-interrupt forever. On real hardware this is the
 // `wfe` instruction; inline asm keeps the core from spinning hot.
 @no_return
 func halt() -> void {
-    repeat {
+    while (true) {
         unsafe {
             asm {
                 "wfe"

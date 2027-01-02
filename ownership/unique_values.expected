@@ -1,0 +1,13 @@
+a block:
+  holding seat 1
+  seat 1 released
+moves:
+  c holds seat 2
+  stamping seat 2
+  d holds seat 102, e still seat 2
+  Ada has seat 4; 2 sold
+end of main:
+  seat 2 released
+  seat 102 released
+  seat 3 released
+  seat 4 released

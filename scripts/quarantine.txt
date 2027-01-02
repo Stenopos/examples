@@ -13,6 +13,6 @@
 # Remove a line as soon as its example works.
 skip  advanced/unsafe.sten            ADR-0081            pointer arithmetic and std.mem (heap allocation through raw pointers)
 skip  showcase/kernel_module.sten     M9                  a Linux kernel module: needs a kernel build and @section on a const
-skip  showcase/bare_metal.sten        rewrite             Raspberry Pi bare-metal kernel: on aarch64-none its int32 arguments to uint32/uint8 parameters are refused (line 84 on)
+skip  showcase/bare_metal.sten        -                   a Raspberry Pi 3 kernel (aarch64, no OS): scripts/boot-bare-metal.sh builds it and boots it on QEMU
 skip  showcase/ml_pipeline.sten       ADR-0081            spawn of a block, and a BLAS library to link
 build showcase/web_server.sten        -                   an HTTP server that listens on port 8080 until stopped

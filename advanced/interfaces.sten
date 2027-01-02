@@ -1,0 +1,77 @@
+// Example: Interfaces
+// Demonstrates: an `interface` declaration and what the compiler generates
+// from it: the trait a server implements, a client generic over its
+// transport, a dispatch, and a validator that refuses damaged messages
+//
+// An interface (design ADR-0086) describes the messages two programs
+// exchange. From `interface Library` the compiler writes:
+//   - `trait Library`, which a server implements;
+//   - `LibraryClient[T]`, a client that sends each call through any
+//     `Transport` T (a socket, an L0 endpoint, or, here, a function call);
+//   - `library_serve(server, request)`, which checks a request, calls the
+//     method and encodes the reply, or the error the method threw;
+//   - `library_check(request)`, the validator on its own.
+// A message is checked in place before anything reads it, so a server never
+// sees a damaged request.
+
+@version(1)
+interface Library {
+    func lend_out(str title) -> int64
+    func give_back(str title) -> void
+    func count() -> int64
+}
+
+struct Shelf {
+    List[str] out
+}
+
+impl Library for Shelf {
+    mut func lend_out(str title) -> int64 {
+        if (title == "") {
+            throw(Error { kind: "NoTitle", message: "a book needs a title", cause: null })
+        }
+        this.out.push(title.clone())
+        return this.out.len()
+    }
+    mut func give_back(str title) -> void {
+        List[str] kept = list_new()
+        for (t in this.out) {
+            if (t != title) {
+                kept.push(t.clone())
+            }
+        }
+        this.out = kept
+    }
+    mut func count() -> int64 {
+        return this.out.len()
+    }
+}
+
+// A transport that hands each request straight to a server in the same
+// program. A real one sends the bytes to another process.
+struct Direct {
+    Shelf shelf
+}
+
+impl Transport for Direct {
+    mut func call(bytes request) -> bytes {
+        return library_serve(mut this.shelf, request)
+    }
+}
+
+func main() -> void {
+    LibraryClient[Direct] lib = LibraryClient[Direct] { link: Direct { shelf: Shelf { out: list_new() } } }
+    println("lent, {lib.lend_out("Dune")} out")
+    println("lent, {lib.lend_out("Emma")} out")
+    lib.give_back("Dune")
+    println("{lib.count()} still out")
+    // An error thrown by the server comes back to the client as the same kind.
+    try {
+        discard lib.lend_out("")
+    } catch (NoTitle e) {
+        println("refused: {e.message}")
+    }
+    // A message that is not a request for this interface is refused by the
+    // validator before any method runs.
+    println("garbage: {library_check(bytes_of([1, 2, 3]))}")
+}

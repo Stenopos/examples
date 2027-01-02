@@ -1,0 +1,49 @@
+// Example: Derived Equality and Hashing
+// Demonstrates: @derive(Equal, Hash) on a struct, `==` between structs, and
+// structs as map keys and set members
+//
+// `@derive(Equal)` writes `==` and `!=` for a struct, field by field;
+// `@derive(Hash)` writes its hash. With both, the struct can be a HashMap
+// key or a Set member (design ADR-0080). Every field must itself be
+// comparable and hashable: numbers, bool, str, enums, and other derived
+// structs.
+
+enum Facing {
+    North = 0,
+    East = 1,
+    South = 2,
+    West = 3
+}
+
+@derive(Equal, Hash)
+struct Pos {
+    int32 x
+    int32 y
+}
+
+@derive(Equal, Hash)
+struct Step {
+    Pos at
+    Facing facing
+}
+
+func main() -> void {
+    Pos a = Pos { x: 1, y: 2 }
+    Pos b = Pos { x: 1, y: 2 }
+    println("a == b: {a == b}, a != b: {a != b}")
+
+    // Count visits to each position.
+    HashMap[Pos, int32] visits = map_new()
+    List[Pos] walk = [Pos { x: 0, y: 0 }, Pos { x: 1, y: 0 }, Pos { x: 0, y: 0 }, Pos { x: 0, y: 0 }]
+    for (p in walk) {
+        visits.insert(p.clone(), visits.get_or(p, 0) + 1)
+    }
+    println("{visits.len()} places; the origin {visits.get_or(Pos { x: 0, y: 0 }, 0)} times")
+
+    // A set of states: position and direction together.
+    Set[Step] seen = set_new()
+    seen.insert(Step { at: a, facing: Facing.North })
+    seen.insert(Step { at: b, facing: Facing.North })
+    seen.insert(Step { at: Pos { x: 1, y: 2 }, facing: Facing.East })
+    println("{seen.len()} distinct steps")
+}

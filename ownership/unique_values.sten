@@ -1,0 +1,67 @@
+// Example: Values With One Owner
+// Demonstrates: @unique structs, Drop, moves into variables, parameters,
+// lists and fields, and values dropped at the end of their block
+//
+// A `@unique` struct is never copied: assigning it, passing it to a function
+// that keeps it, or pushing it into a list moves it, and the old name can't
+// be used again. Its `drop` runs exactly once, when its last owner lets it
+// go: at the end of the owner's block, if nothing took it. This is how capabilities work in Stenopos (design ADR-0087), but it
+// suits anything that must be released once: a lock, a ticket, a handle.
+
+@unique
+struct Ticket {
+    int32 seat
+}
+
+impl Drop for Ticket {
+    mut func drop() -> void {
+        println("  seat {this.seat} released")
+    }
+}
+
+struct Booking {
+    Ticket ticket
+    str name
+}
+
+// Only reads the ticket: the caller keeps it.
+func seat_of(Ticket t) -> int32 {
+    return t.seat
+}
+
+// Returns the ticket it was given: it keeps the parameter, so it consumes
+// it, and the caller's value moves in and back out.
+func stamp(Ticket t) -> Ticket {
+    println("  stamping seat {t.seat}")
+    return t
+}
+
+// Only reads `t` and makes a new ticket: a borrow, so the caller still owns
+// the old one.
+func upgrade(Ticket t) -> Ticket {
+    return Ticket { seat: t.seat + 100 }
+}
+
+// The ticket is dropped when the function's block ends.
+func hold_one() -> void {
+    Ticket a = Ticket { seat: 1 }
+    println("  holding seat {seat_of(a)}")
+}
+
+func main() -> void {
+    println("a block:")
+    hold_one()
+    println("moves:")
+    Ticket b = Ticket { seat: 2 }
+    Ticket c = b
+    println("  c holds seat {c.seat}")
+    Ticket e = stamp(c)
+    Ticket d = upgrade(e)
+    println("  d holds seat {d.seat}, e still seat {e.seat}")
+    List[Ticket] sold = list_new()
+    sold.push(d)
+    sold.push(Ticket { seat: 3 })
+    Booking bk = Booking { ticket: Ticket { seat: 4 }, name: "Ada" }
+    println("  {bk.name} has seat {bk.ticket.seat}; {sold.len()} sold")
+    println("end of main:")
+}
